@@ -335,7 +335,8 @@
       margin:26px -24px 0;padding:4px 24px 16px;scroll-padding:0 24px;scrollbar-width:none}
     .rel::-webkit-scrollbar{display:none}
     .rel::before{display:none}
-    .rel-item{flex:0 0 100%;scroll-snap-align:start;padding:16px 18px}
+    .rel{cursor:grab}
+    .rel-item{flex:0 0 100%;scroll-snap-align:start;padding:16px 18px;user-select:none}
     .rel-item:hover{transform:none}
     .rel-dots{display:flex;justify-content:center;gap:7px;margin-top:16px}
     .rel-dots i{width:7px;height:7px;border-radius:99px;background:#3a3a4e;transition:.25s;cursor:pointer}
@@ -727,6 +728,27 @@
     rel.addEventListener('scroll', () => {
       paint(Math.min(cards.length - 1, Math.max(0, Math.round(rel.scrollLeft / step()))));
     }, { passive: true });
+
+    // Fareyle tut-sürükle kaydırma (dokunmatik zaten native çalışıyor)
+    let drag = null;
+    rel.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch' || rel.scrollWidth <= rel.clientWidth) return;
+      drag = { x: e.clientX, sl: rel.scrollLeft };
+      rel.setPointerCapture(e.pointerId);
+      rel.style.scrollSnapType = 'none';
+      rel.style.cursor = 'grabbing';
+    });
+    rel.addEventListener('pointermove', e => {
+      if (drag) rel.scrollLeft = drag.sl - (e.clientX - drag.x);
+    });
+    const dragEnd = () => {
+      if (!drag) return;
+      drag = null;
+      rel.style.scrollSnapType = '';
+      rel.style.cursor = '';
+    };
+    rel.addEventListener('pointerup', dragEnd);
+    rel.addEventListener('pointercancel', dragEnd);
   }
 </script>
 </body>
